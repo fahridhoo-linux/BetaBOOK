@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .nav-link.active-nav {
+            color: var(--color-primary) !important;
+            font-weight: 600;
+            border-bottom: 2px solid var(--color-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Main Content: Product Grid -->
+    <div class="container mt-4 mb-5">
+        
+        <!-- Search & Filter Bar -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <form action="/user/dashboard" method="GET" class="row g-2 align-items-center">
+                    <div class="col-md-7 col-lg-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" name="q" value="<%= filters.q %>" placeholder="Cari buku, komik, novel...">
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-lg-3">
+                        <select class="form-select" name="category">
+                            <option value="">Semua Kategori</option>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-lg-1">
+                        <button type="submit" class="btn btn-primary w-100">Cari</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section Title -->
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h4 class="fw-bold text-dark mb-1">Rekomendasi Terbaru</h4>
+                <p class="text-muted small mb-0">Temukan buku incaranmu hari ini.</p>
+            </div>
+            <a href="/products" class="text-primary text-decoration-none fw-bold small">Lihat Semua <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <% if (products.length === 0) { %>
+            <!-- Empty State -->
+            <div class="card border-0 shadow-sm text-center py-5 mt-4">
+                <div class="mb-3"><i class="fas fa-box-open text-muted" style="font-size: 3rem;"></i></div>
+                <h5 class="fw-bold text-dark">Belum ada buku</h5>
+                <p class="text-muted mb-0">Maaf, belum ada buku yang sesuai dengan pencarian Anda saat ini.</p>
+                <div class="mt-3">
+                    <a href="/user/dashboard" class="btn btn-outline-primary btn-sm rounded-pill px-4">Reset Pencarian</a>
+                </div>
+            </div>
+        <% } else { %>
+            <!-- Grid -->
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <% products.forEach(product => { %>
+                    <% 
+                        const primaryImg = product.images && product.images.length > 0 
+                                            ? product.images[0] 
+                                            : null;
+                        const imgPath = primaryImg ? primaryImg.imagePath : 'https://placehold.co/400x300?text=No+Image';
+                    %>
+                    <div class="col">
+                        <div class="card h-100 product-card border-0 shadow-sm">
+                            <a href="/products/<%= product.id %>" class="text-decoration-none text-dark">
+                                <img src="<%= imgPath %>" class="card-img-top" alt="<%= product.name %>" style="height: 180px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column p-3">
+                                    <h6 class="card-title fw-bold text-truncate mb-1" style="font-size: 0.95rem;"><%= product.name %></h6>
+                                    <h5 class="text-primary fw-bold mb-3 mt-auto">Rp <%= parseFloat(product.price).toLocaleString('id-ID') %></h5>
+                                    
+                                    <div class="d-flex align-items-center justify-content-between mt-auto">
+                                        <span class="text-muted small"><i class="fas fa-box me-1"></i> Stok: <%= product.stock %></span>
+                                        <!-- Optional Add to Cart button could go here -->
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <script src="/js/theme-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light">
+    <!-- Navbar (same as dashboard) -->
+    <%- include('../partials/navbar') %>
+
+    <div class="container mt-4">
+        <h2 class="fw-bold mb-4">Daftar Pengguna</h2>
+        
+        <% if (messages && messages.error_msg) { %>
+            <div class="alert alert-danger"><%= messages.error_msg %></div>
+        <% } %>
+        <% if (messages && messages.success_msg) { %>
+            <div class="alert alert-success"><%= messages.success_msg %></div>
+        <% } %>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% users.forEach(u => { %>
+                                <tr>
+                                    <td><%= u.name %></td>
+                                    <td><%= u.email %></td>
+                                    <td>
+                                        <form action="/admin/users/<%= u.id %>/role" method="POST" class="d-flex gap-2">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <select name="role" class="form-select form-select-sm" <%= u.id === user.id ? 'disabled' : '' %>>
+                                                <option value="PEMBELI" <%= u.role === 'PEMBELI' ? 'selected' : '' %>>PEMBELI</option>
+                                                <option value="PENJUAL" <%= u.role === 'PENJUAL' ? 'selected' : '' %>>PENJUAL</option>
+                                                <option value="ADMIN" <%= u.role === 'ADMIN' ? 'selected' : '' %>>ADMIN</option>
+                                            </select>
+                                            <% if (u.id !== user.id) { %>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Ubah</button>
+                                            <% } %>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <% if (u.isActive) { %>
+                                            <span class="badge bg-success">Aktif</span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger">Nonaktif</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (u.id !== user.id) { %>
+                                            <form action="/admin/users/<%= u.id %>/toggle-active" method="POST" onsubmit="return confirm('Yakin ingin merubah status akun ini?');">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <% if (u.isActive) { %>
+                                                    <button type="submit" class="btn btn-sm btn-danger">Nonaktifkan</button>
+                                                <% } else { %>
+                                                    <button type="submit" class="btn btn-sm btn-success">Aktifkan</button>
+                                                <% } %>
+                                            </form>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <script src="/js/theme-toggle.js"></script>
+</body>
+</html>
